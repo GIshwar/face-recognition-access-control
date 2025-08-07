@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .column {
+            flex: 1;
+            padding: 10px;
+        }
+
+        .left-column {
+            border-right: 2px solid #dee2e6;
+        }
+
+        .image-gallery {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .image-gallery div {
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        .image-gallery img {
+            max-width: 150px;
+            max-height: 150px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .nav-links {
+            margin-bottom: 20px;
+        }
+
+        .modal img {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center w-100 mb-4">Welcome to Face Recognition App</h1>
+
+        <div class="nav-links text-center w-100 mb-4">
+            <a href="{{ url_for('upload') }}" class="btn btn-primary mr-2">Upload an Image</a>
+            <a href="{{ url_for('webcam') }}" class="btn btn-secondary mr-2">Capture with Webcam</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+
+        <div class="column left-column">
+            <h2 class="text-center">Allowed People</h2>
+            <div class="image-gallery">
+                {% for image in allowed_images %}
+                <div data-toggle="modal" data-target="#imageModal"
+                    data-img-src="{{ url_for('static', filename='uploads/allowed_' ~ image) }}">
+                    <img src="{{ url_for('static', filename='uploads/allowed_' ~ image) }}" alt="Allowed Image">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="column">
+            <h2 class="text-center">Blacklisted People</h2>
+            <div class="image-gallery">
+                {% for image in blocked_images %}
+                <div data-toggle="modal" data-target="#imageModal"
+                    data-img-src="{{ url_for('static', filename='uploads/blocked_' ~ image) }}">
+                    <img src="{{ url_for('static', filename='uploads/blocked_' ~ image) }}" alt="Blacklisted Image">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imageModalLabel">Image</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body text-center">
+                    <img src="" alt="Modal Image" id="modalImage">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $('#imageModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var imgSrc = button.data('img-src');
+            var modal = $(this);
+            modal.find('#modalImage').attr('src', imgSrc);
+        });
+    </script>
+</body>
+
+</html>

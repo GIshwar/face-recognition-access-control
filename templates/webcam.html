@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcam Capture</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .video-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        video {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .result-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .result-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="text-center">Webcam Capture</h1>
+        <div class="video-container">
+            <video id="video" width="480" height="360" autoplay></video>
+        </div>
+        <div class="text-center">
+            <button id="capture" class="btn btn-primary">Capture and Check</button>
+        </div>
+        <div id="result" class="result-container"></div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script>
+        const video = document.getElementById('video');
+        const captureButton = document.getElementById('capture');
+        const resultDiv = document.getElementById('result');
+
+        // Get access to the camera
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function (stream) {
+                    video.srcObject = stream;
+                    video.play();
+                });
+        }
+
+        // Capture the image from the video feed
+        captureButton.addEventListener('click', function () {
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            // Show loading spinner
+            resultDiv.innerHTML = '<div class="loader"></div>';
+
+            fetch('/webcam_capture', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: 'image=' + encodeURIComponent(imageData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    resultDiv.innerHTML = `
+                    <h2 class="text-${data.result === 'Blacklisted' ? 'danger' : 'success'}">Result: ${data.result}</h2>
+                    <img src="static/uploads/${data.filename}" alt="Captured Image">
+                `;
+                });
+        });
+    </script>
+</body>
+
+</html>
